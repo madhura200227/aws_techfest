@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.zip
+.local_db.json
+.env
+trust-policy.json
+resolved-policy.json
