@@ -225,84 +225,174 @@ def _handle_home() -> dict:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Techfest Serverless URL Shortener</title>
+  <title>Serverless URL Shortener — Executive Link Studio</title>
   <style>
     :root {
-      --bg: #090d16; --card: #111827; --surface: #0b1220;
-      --accent: #f97316; --accent-2: #38bdf8; --ok: #22c55e;
-      --err: #ef4444; --text: #f8fafc; --muted: #94a3b8; --border: #1f2937;
+      --bg: #faf7f4; --card: #ffffff; --surface: #fdfbfa;
+      --ink: #191018; --muted: #6b5d66; --border: #e7ddd6;
+      --accent: #9d174d; --accent-hover: #831843; --gold: #b4833e;
+      --ok-bg: #f3faf6; --ok-border: #b7e1c9; --ok-ink: #14532d;
+      --err-bg: #fef2f2; --err-border: #fecaca; --err-ink: #991b1b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
-      color: var(--text); padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      color: var(--ink); padding: 24px 16px;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(157, 23, 77, 0.07), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(180, 131, 62, 0.09), transparent 44%),
+        var(--bg);
     }
+    .shell { width: 100%; max-width: 680px; }
     .card {
-      width: 100%; max-width: 620px; background: var(--card); border-radius: 16px;
-      padding: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); border: 1px solid var(--border);
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 34px; box-shadow: 0 24px 60px rgba(25, 16, 24, 0.08);
     }
-    .badge {
-      display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: .04em;
-      padding: 4px 10px; border-radius: 999px; background: rgba(249, 115, 22, .15);
-      color: #fb923c; border: 1px solid rgba(249, 115, 22, .35); margin-bottom: 10px;
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border);
     }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    p.sub { margin: 0 0 22px; color: var(--muted); font-size: 0.92rem; }
-    .stack { display: grid; gap: 10px; }
-    .row { display: flex; gap: 10px; }
+    .eyebrow {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem;
+      font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--gold); background: #fbf6ee; border: 1px solid #ead8be;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    h1 {
+      margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
+    }
+    .sub { margin: 0 0 26px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+    .form-grid { display: grid; gap: 14px; }
+    .field label {
+      display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+    .input-row { display: flex; gap: 10px; }
     input {
-      flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155;
-      background: var(--surface); color: var(--text); font-size: 0.95rem; outline: none;
+      width: 100%; padding: 13px 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 0.95rem; outline: none;
+      transition: border-color .15s, box-shadow .15s;
     }
-    input:focus { border-color: var(--accent-2); }
-    button {
-      padding: 12px 18px; border: 0; border-radius: 10px; background: var(--accent);
-      color: #fff; font-weight: 600; cursor: pointer; transition: opacity .15s;
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(157, 23, 77, 0.11);
+      background: #fff;
     }
-    button:hover { opacity: .9; }
-    button.sec { background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 8px 12px; font-size: 0.82rem; }
+    button.primary {
+      padding: 13px 22px; border: 0; border-radius: 11px; background: var(--accent);
+      color: #fff; font-weight: 600; font-size: 0.93rem; letter-spacing: 0.01em;
+      cursor: pointer; white-space: nowrap; transition: background .15s, transform .1s;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.primary:active { transform: translateY(1px); }
+    button.primary:disabled { opacity: 0.65; cursor: wait; }
+    button.ghost {
+      padding: 7px 12px; border-radius: 8px; background: #fff; color: var(--ink);
+      border: 1px solid var(--border); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    button.ghost:hover { border-color: var(--accent); color: var(--accent); }
     .out {
-      margin-top: 18px; padding: 16px; border-radius: 12px; background: var(--surface);
-      border: 1px solid #334155; display: none; word-break: break-all;
+      margin-top: 20px; padding: 16px 18px; border-radius: 12px; display: none; word-break: break-all;
     }
-    .out.err { border-color: var(--err); color: #fca5a5; }
-    .out.ok { border-color: rgba(34, 197, 94, .45); }
-    a { color: var(--accent-2); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    .out.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-ink); }
+    .out.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-ink); }
+    .short-display {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .short-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.98rem; font-weight: 700; color: var(--accent); text-decoration: none;
+    }
+    .short-link:hover { text-decoration: underline; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
-    .pill { font-size: 0.82rem; color: var(--muted); }
-    .history { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 16px; }
-    .history h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--muted); }
-    .hist-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 10px; background: var(--surface);
-      border: 1px solid var(--border); margin-bottom: 8px; font-size: 0.86rem;
+    .meta { font-size: 0.8rem; color: var(--muted); font-family: ui-monospace, monospace; }
+    .history { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .history-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
     }
-    .hist-left { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @media (max-width: 540px) { .row { flex-direction: column; } }
+    .history-head h2 {
+      margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: 11px; background: var(--surface);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .hist-left { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; }
+    .hist-code {
+      font-family: ui-monospace, monospace; font-weight: 700; color: var(--accent);
+      text-decoration: none; margin-right: 8px;
+    }
+    .hist-code:hover { text-decoration: underline; }
+    .hist-url { color: var(--muted); }
+    .hist-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .foot {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-top: 14px; padding: 0 6px; font-size: 0.76rem; color: var(--muted);
+    }
+    @media (max-width: 560px) {
+      .card { padding: 24px 20px; }
+      .input-row { flex-direction: column; }
+      h1 { font-size: 1.65rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="badge">AWS BUILD ZONE @ IIT BOMBAY TECHFEST 2026</span>
-    <h1>Serverless URL Shortener</h1>
-    <p class="sub">Powered by AWS Lambda + Function URL + DynamoDB (On-Demand)</p>
-    <div class="stack">
-      <div class="row">
-        <input id="urlInput" type="url" placeholder="https://techfest.org/competitions/..." />
-        <button onclick="shorten()">Shorten</button>
+  <main class="shell">
+    <section class="card">
+      <div class="topbar">
+        <span class="eyebrow">AWS Build Zone &middot; IIT Bombay Techfest 2026</span>
+        <span class="status-pill"><span class="dot"></span>Lead in Cloud</span>
       </div>
-      <input id="customInput" type="text" placeholder="Optional custom alias (e.g. fest26) - leave blank for random 6-char code" />
+      <h1>Serverless URL Shortener</h1>
+      <p class="sub">Executive-grade link routing &amp; live click telemetry. Engineered on AWS Lambda, Function URL, and DynamoDB On-Demand.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="urlInput">Destination URL</label>
+          <div class="input-row">
+            <input id="urlInput" type="url" placeholder="https://techfest.org/competitions/..." />
+            <button id="shortenBtn" class="primary" onclick="shorten()">Shorten Link</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="customInput">Custom Slug (Optional)</label>
+          <input id="customInput" type="text" placeholder="e.g. techwomen26 (leave blank for a random 6-char code)" />
+        </div>
+      </div>
+
+      <div id="output" class="out"></div>
+
+      <div id="historyWrap" class="history" style="display:none;">
+        <div class="history-head">
+          <h2>Link Ledger</h2>
+          <button class="ghost" onclick="clearHistory()">Clear</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+    <div class="foot">
+      <span>Atomic DynamoDB Counter &middot; Least-Privilege IAM</span>
+      <span>GET /&lt;code&gt; &rarr; 301 &middot; GET /stats/&lt;code&gt;</span>
     </div>
-    <div id="output" class="out"></div>
-    <div id="historyWrap" class="history" style="display:none;">
-      <h2>Recent Links (This Browser)</h2>
-      <div id="historyList"></div>
-    </div>
-  </div>
+  </main>
+
   <script>
     const STORAGE_KEY = "tf_short_links_v1";
+
+    ["urlInput", "customInput"].forEach(id => {
+      document.getElementById(id).addEventListener("keydown", e => {
+        if (e.key === "Enter") shorten();
+      });
+    });
 
     function loadHistory() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
@@ -316,6 +406,11 @@ def _handle_home() -> dict:
       renderHistory();
     }
 
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    }
+
     function renderHistory() {
       const list = loadHistory();
       const wrap = document.getElementById("historyWrap");
@@ -326,35 +421,56 @@ def _handle_home() -> dict:
       list.forEach(item => {
         const row = document.createElement("div");
         row.className = "hist-item";
+
         const left = document.createElement("div");
         left.className = "hist-left";
         const link = document.createElement("a");
+        link.className = "hist-code";
         link.href = item.short_url;
         link.target = "_blank";
         link.textContent = "/" + item.code;
         const target = document.createElement("span");
-        target.className = "pill";
-        target.textContent = " -> " + item.long_url;
+        target.className = "hist-url";
+        target.textContent = item.long_url;
         left.appendChild(link);
         left.appendChild(target);
 
-        const btn = document.createElement("button");
-        btn.className = "sec";
-        btn.textContent = "Stats";
-        btn.onclick = () => checkStats(item.code, btn);
+        const btns = document.createElement("div");
+        btns.className = "hist-btns";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "ghost";
+        copyBtn.textContent = "Copy";
+        copyBtn.onclick = async () => {
+          await navigator.clipboard.writeText(item.short_url);
+          copyBtn.textContent = "Copied";
+          setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
+        };
+
+        const statsBtn = document.createElement("button");
+        statsBtn.className = "ghost";
+        statsBtn.textContent = "Clicks";
+        statsBtn.onclick = () => checkStats(item.code, statsBtn);
+
+        btns.appendChild(copyBtn);
+        btns.appendChild(statsBtn);
         row.appendChild(left);
-        row.appendChild(btn);
+        row.appendChild(btns);
         el.appendChild(row);
       });
     }
 
     async function shorten() {
+      const btn = document.getElementById("shortenBtn");
       const out = document.getElementById("output");
       const url = document.getElementById("urlInput").value.trim();
       const custom_code = document.getElementById("customInput").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "Creating...";
       out.style.display = "block";
-      out.className = "out";
-      out.textContent = "Creating short link...";
+      out.className = "out ok";
+      out.textContent = "Generating short link...";
 
       const payload = { url };
       if (custom_code) payload.custom_code = custom_code;
@@ -374,19 +490,20 @@ def _handle_home() -> dict:
         out.className = "out ok";
         out.innerHTML = "";
 
-        const title = document.createElement("div");
-        title.innerHTML = "<strong>Short URL:</strong> ";
+        const top = document.createElement("div");
+        top.className = "short-display";
         const a = document.createElement("a");
+        a.className = "short-link";
         a.href = data.short_url;
         a.target = "_blank";
         a.textContent = data.short_url;
-        title.appendChild(a);
+        top.appendChild(a);
 
         const actions = document.createElement("div");
         actions.className = "actions";
 
         const copyBtn = document.createElement("button");
-        copyBtn.className = "sec";
+        copyBtn.className = "ghost";
         copyBtn.textContent = "Copy Link";
         copyBtn.onclick = async () => {
           await navigator.clipboard.writeText(data.short_url);
@@ -395,27 +512,30 @@ def _handle_home() -> dict:
         };
 
         const statsBtn = document.createElement("button");
-        statsBtn.className = "sec";
-        statsBtn.textContent = "Check Clicks";
+        statsBtn.className = "ghost";
+        statsBtn.textContent = "Refresh Clicks";
         const countSpan = document.createElement("span");
-        countSpan.className = "pill";
-        countSpan.textContent = "Code: " + data.code;
+        countSpan.className = "meta";
+        countSpan.textContent = "code=" + data.code;
         statsBtn.onclick = async () => {
           const r = await fetch("/stats/" + encodeURIComponent(data.code));
           const s = await r.json();
-          countSpan.textContent = r.ok ? `Code: ${data.code} • Clicks: ${s.clicks}` : "Not found";
+          countSpan.textContent = r.ok ? `code=${data.code} | clicks=${s.clicks}` : "404 Not found";
         };
 
         actions.appendChild(copyBtn);
         actions.appendChild(statsBtn);
         actions.appendChild(countSpan);
-        out.appendChild(title);
+        out.appendChild(top);
         out.appendChild(actions);
 
         saveHistory(data);
       } catch (e) {
         out.className = "out err";
         out.textContent = "Request failed: " + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Shorten Link";
       }
     }
 
